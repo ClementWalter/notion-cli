@@ -1753,10 +1753,24 @@ def clone_template_ops(api: Api, coll: dict, ref: str, new_id: str) -> tuple[lis
 
 
 def schema_by_name(coll: dict) -> dict[str, tuple[str, str]]:
-    """name -> (prop_id, type); includes the implicit title property."""
-    out = {"Title": ("title", "title")}
-    for pid, p in coll.get("schema", {}).items():
-        out[p.get("name", pid)] = (pid, p.get("type", "text"))
+    """Trimmed name -> (prop_id, type); includes the implicit title property.
+
+    Names are trimmed because Notion allows invisible leading/trailing spaces
+    (`" Batch"`), which would otherwise leak into output keys. When several
+    properties trim to the same name, an already-trimmed one keeps it (else the
+    first in schema order) and the others are keyed `"<name> [<prop_id>]"`, so
+    no column is dropped.
+    """
+    props = list(coll.get("schema", {}).items())
+    # stable sort: already-trimmed names claim the bare key before padded twins
+    claim_order = sorted(props, key=lambda kv: kv[1].get("name", kv[0]) != kv[1].get("name", kv[0]).strip())
+    keys: dict[str, str] = {}
+    for pid, p in claim_order:
+        name = p.get("name", pid).strip() or pid
+        keys[pid] = name if name not in keys.values() else f"{name} [{pid}]"
+    out = {"Title": ("title", "title")}  # a real property named Title overrides it
+    for pid, p in props:
+        out[keys[pid]] = (pid, p.get("type", "text"))
     return out
 
 

@@ -390,9 +390,13 @@ notion query <db_or_ds> --json > rows.json && jq -r '.[].Status' rows.json | sor
   is not an option, sends a relation's page as its dashed id (a bare string
   silently drops the filter), and refuses filters on other property types
   (person, date, multi-select): set those in the app. It creates table views
-  only. Property names are matched with surrounding spaces ignored, since a
-  name like `" Batch"` is legal and invisible in the app. A `rewrite` or
-  `edit --section` keeps the view in place.
+  only. A `rewrite` or `edit --section` keeps the view in place.
+- **Property names are trimmed.** Notion allows a name like `" Batch"` and the
+  app hides the space, so `query`, `page`, `schema`, `--select`, `--show`,
+  `--filter`, `--sort` and `--prop` all use the trimmed name (`jq .Batch`
+  works). If two properties trim to the same name, the one already trimmed (else
+  the first in schema order) keeps it and each other one is keyed
+  `"<name> [<prop_id>]"`, e.g. `"Batch [b1]"`, so no column is dropped.
 - `query` needs a view on the database (any view); `schema` prints the
   collection + view ids it resolved.
 - **Never hard-delete.** Regular delete only (`notion delete` / `delete-block`
