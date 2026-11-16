@@ -202,7 +202,9 @@ Calls are paced client-side to stay under that ceiling, so a cold pull no
 longer stalls on `429`/`Retry-After: 60` — but the quota is the quota, and a
 cold `--with-body` pass is bounded by it at roughly **3s per row** (400 rows
 ≈ 20 minutes). So keep `--limit` modest on a first pass over a big database,
-or narrow it with `--filter` / `--edited-after`. Later passes come off the
+or narrow it with `--filter` / `--edited-after`. Backoff warnings go to
+stderr, so a write piped through `| tail` shows nothing until the retries end
+and looks hung. Later passes come off the
 cache at no API cost. A run that is interrupted still keeps every body it
 rendered, so re-running resumes rather than starting over.
 
@@ -576,7 +578,9 @@ and `edit --section` (under a heading). Consequences:
   code span straddling runs are reconstructed from run metadata, not literal
   characters: such an anchor returns `no match` or
   `match spans formatting boundaries`. Anchor on a bare word or date and narrow
-  from there.
+  from there. Text under an inline comment is its own run too, with no
+  visible formatting: an `old` that crosses the commented range fails the
+  same way, so anchor on the words on one side of it.
 - **Mention segments are not searchable text.** A page mention (`@page(id)`,
   rendered `[Title](url)`) and a link-mention chip's label (`@[label](url)`,
   stored as the `lm` title) never match `old` in any form. To repoint a page
@@ -594,7 +598,9 @@ and `edit --section` (under a heading). Consequences:
   Re-read any edited line that carries a link.
 - **A plain segment between two links is unreachable when it repeats.** A
   separator such as `, ` between link runs is its own segment, so `old` cannot
-  be made unique by including the neighbouring links. Use the Notion MCP
+  be made unique by including the neighbouring links. Pass the block id as
+  `edit`'s first argument (`blocks <page>` prints it) to scope the match to
+  that one block; when the segment repeats inside the block too, use the Notion MCP
   `notion-update-page` `update_content` with an `old_str` that spans the
   rendered `[label](url)` links on both sides.
 - **Link hrefs are never rewritten.** Matching the visible label relabels it
