@@ -60,7 +60,7 @@ VAULT_DOCUMENT = "notion-cli config.json"
 # where `connect` is a tool. The keychain prompt is named because denying it
 # looks exactly like being signed out.
 CONNECT_HELP = (
-    "Sign in at https://www.notion.so in Google Chrome (or Arc, Brave, Edge), then run "
+    "Sign in at https://www.notion.so in Google Chrome (or Arc, Brave, Edge, Dia), then run "
     "`notion connect` (the `connect` tool in Claude). If macOS asks to let `security` use "
     'the "Chrome Safe Storage" keychain item, type your Mac password and click Always Allow.'
 )
@@ -2067,10 +2067,11 @@ _COOKIE_SOURCES = [
     ("arc", "~/Library/Application Support/Arc/User Data/Default/Cookies", "Arc Safe Storage"),
     ("brave", "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Cookies", "Brave Safe Storage"),
     ("edge", "~/Library/Application Support/Microsoft Edge/Default/Cookies", "Microsoft Edge Safe Storage"),
+    ("dia", "~/Library/Application Support/Dia/User Data/Default/Cookies", "Dia Safe Storage"),
     ("notion", "~/Library/Application Support/Notion/Cookies", "Notion Safe Storage"),
     ("notion", "~/Library/Application Support/Notion/Partitions/notion/Cookies", "Notion Safe Storage"),
 ]
-SOURCE_LABELS = ["auto", "chrome", "arc", "brave", "edge", "notion"]
+SOURCE_LABELS = ["auto", "chrome", "arc", "brave", "edge", "dia", "notion"]
 
 
 def keychain_secret(service: str) -> str | None:
@@ -2193,7 +2194,7 @@ def connect_from_browser(space: str | None, source: str = "auto") -> dict:
             if "No Notion workspace matches" in exc.message:
                 raise
             log.info("session from %s rejected, trying the next browser", label)
-    raise click.ClickException("No signed-in Notion session found in Chrome, Arc, Brave, Edge or the Notion app. " + CONNECT_HELP)
+    raise click.ClickException("No signed-in Notion session found in Chrome, Arc, Brave, Edge, Dia or the Notion app. " + CONNECT_HELP)
 
 
 def refresh_from_browser() -> str | None:
@@ -2213,7 +2214,7 @@ def refresh_from_browser() -> str | None:
 def connect(space, source, as_json):
     """Import the Notion session of the signed-in browser and choose the workspace.
 
-    Sign in at https://www.notion.so in Chrome (or Arc, Brave, Edge) first. Run
+    Sign in at https://www.notion.so in Chrome (or Arc, Brave, Edge, Dia) first. Run
     it again with --space to switch workspace, or after Notion signs you out.
     macOS may ask once to let `security` use "Chrome Safe Storage": click Always Allow.
     """
@@ -2262,7 +2263,7 @@ def login(source, space):
         click.echo(f"token_v2 extracted from {label} (valid)")
         _bind_and_save(token, space)
         return
-    raise click.ClickException("No signed-in Notion session found in Chrome, Arc, Brave, Edge or the Notion app. " + CONNECT_HELP)
+    raise click.ClickException("No signed-in Notion session found in Chrome, Arc, Brave, Edge, Dia or the Notion app. " + CONNECT_HELP)
 
 
 @cli.command(epilog="\b\nExamples:\n  notion whoami\n  notion whoami --json")

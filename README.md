@@ -78,7 +78,7 @@ ln -sfn /path/to/notion-cli/bin/notion ~/.local/bin/notion
 Credentials are stored chmod-600 in `~/.config/notion-cli/config.json`.
 
 ```bash
-# Auto-extract from Chrome / Arc / Brave / Edge / the Notion desktop app
+# Auto-extract from Chrome / Arc / Brave / Edge / Dia / the Notion desktop app
 # (decrypts the cookie store via the macOS Keychain; stale sessions are
 # skipped — the first token that validates against the API wins).
 # `connect` never prompts; `login` asks which workspace when several match.

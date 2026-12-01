@@ -167,6 +167,24 @@ def test_keychain_untouched_without_a_notion_cookie(monkeypatch, tmp_path):
     assert list(cli.iter_tokens("auto")) == []
 
 
+def test_cookie_sources_include_dia():
+    assert ("dia", "~/Library/Application Support/Dia/User Data/Default/Cookies",
+            "Dia Safe Storage") in cli._COOKIE_SOURCES
+
+
+def test_source_dia_reads_only_the_dia_store(monkeypatch, tmp_path):
+    stores = []
+    for label, service in (("chrome", "Chrome Safe Storage"), ("dia", "Dia Safe Storage")):
+        db = tmp_path / label
+        db.touch()
+        stores.append((label, str(db), service))
+    monkeypatch.setattr(cli, "_COOKIE_SOURCES", stores)
+    monkeypatch.setattr(cli, "stored_cookies", lambda db: [db.name.encode()])
+    monkeypatch.setattr(cli, "keychain_secret", lambda service: "secret")
+    monkeypatch.setattr(cli, "_decrypt_chromium_cookie", lambda enc, secret: "v03:" + enc.decode())
+    assert list(cli.iter_tokens("dia")) == [("v03:dia", "dia")]
+
+
 def test_unanswered_keychain_prompt_names_always_allow(monkeypatch):
     def hang(*a, **k):
         raise subprocess.TimeoutExpired("security", 45)

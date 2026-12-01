@@ -44,7 +44,7 @@ pinned dependencies on first run).
 ## Authentication
 
 Preferred — automatic extraction from a local signed-in browser (decrypts the
-Chrome/Arc/Brave/Edge/Notion-desktop cookie store via the macOS keychain;
+Chrome/Arc/Brave/Edge/Dia/Notion-desktop cookie store via the macOS keychain;
 stale sessions are skipped, the first token that validates wins; may pop one
 keychain "Allow" dialog per app). Any command imports it on first use when no
 session is saved, and an expired saved session is swapped once for the
