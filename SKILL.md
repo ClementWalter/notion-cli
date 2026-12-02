@@ -509,6 +509,8 @@ notion query <db_or_ds> --json > rows.json && jq -r '.[].Status' rows.json | sor
   fallback; pointing at a guessed `/favicon.ico` yields a broken image instead.
   `@[label](url "Provider")` overrides the provider. A Notion URL is the one
   exception: use `@page(<id>)`, which tracks the page's live title and icon.
+  A label holding square brackets (`@[[EXT] Title](url)`) is not parsed and
+  lands as raw text: drop the brackets from the label.
 - A **Slack** message/channel URL, a **Linear** issue/project/document URL or a
   **GitHub** URL (file, PR, issue, repo) in `@[label](url)` becomes a native mention, the same pill as pasting the link
   in Notion and choosing "Mention": a Slack message shows author, text and
