@@ -332,6 +332,9 @@ notion view <page> --db <db_or_ds> --name 'Morpho vaults' \
 
 notion delete <page>                 # trash only — recoverable
 notion delete-block <block_id>
+# Trashing a heading merges the blocks under it into the previous section, with
+# their ids and history kept: a lone bullet moves to the section above by
+# editing its text and trashing its heading, with no --section rewrite.
 ```
 
 ## Recipes
