@@ -526,7 +526,10 @@ notion query <db_or_ds> --json > rows.json && jq -r '.[].Status' rows.json | sor
   pills as `@[title](url)` (`--write`) or `[title](url)`, so a round-trip
   recreates them. A plain `[label](url)` hyperlink to Slack, Linear or GitHub is
   refused with an error on every write path (append, create, edit, rewrite,
-  tables, comments).
+  tables, comments). That includes a legacy plain link that `page --write`
+  renders back without the `@`: an `edit --section` round-trip of such a list
+  fails one link at a time until every Slack, Linear and GitHub link carries the
+  `@`, which then writes it as the native pill.
 - A plain `@Name` in markdown is not converted unless that name is in the id
   cache (below) — it silently lands as text. Only `@page(<id>)`, `@user(<id>)`
   and cached unique names become mentions.
