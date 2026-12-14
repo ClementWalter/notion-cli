@@ -58,6 +58,14 @@ def test_message_for_a_plain_page_points_to_page():
     assert "read it with `notion page x`" in no_collection_message("x", [], {})
 
 
+def test_message_for_a_row_names_its_database():
+    assert "pass that instead" in no_collection_message("x", [], {}, row_of="c9")
+
+
+def test_message_for_a_row_gives_the_collection_ref():
+    assert "collection://c9" in no_collection_message("x", [], {}, row_of="c9")
+
+
 def test_message_lists_each_database_with_its_url(hub):
     dbs = [hub[DB_ID], {"id": "00000000-0000-0000-0000-0000000000dc", "collection_id": "c9"}]
     colls = {"c1": {"name": [["Pipeline"]]}}
