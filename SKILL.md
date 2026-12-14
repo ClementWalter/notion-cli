@@ -243,7 +243,8 @@ notion create --parent <db_or_ds> \
 # A callout must carry a background (`> [!💸:blue_bg]`); a colourless one is
 # refused. --icon is unreliable (silent no-op on many rows). See Gotchas.
 
-# List a database's templates, then clone one at create time
+# List a database's templates, then clone one at create time. Given a row,
+# templates/schema/query error with its database's collection://<id>: pass that.
 notion templates <db_or_ds>
 notion create --parent <db_or_ds> --prop 'Title=…' --template 'AI new item'
 # --template clones the template's body SYNCHRONOUSLY into the create

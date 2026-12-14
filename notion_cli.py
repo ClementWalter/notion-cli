@@ -1646,9 +1646,12 @@ def inline_databases(blocks: dict[str, dict], root_id: str) -> list[dict]:
     return found
 
 
-def no_collection_message(ref: str, dbs: list[dict], colls: dict[str, dict]) -> str:
-    """Error for a ref that is not a database, naming the page's databases."""
+def no_collection_message(ref: str, dbs: list[dict], colls: dict[str, dict], row_of: str | None = None) -> str:
+    """Error for a ref that is not a database, naming the page's databases,
+    or for a database row, the database it belongs to."""
     if not dbs:
+        if row_of:
+            return f"{ref} is a row of database collection://{row_of}: pass that instead"
         return f"{ref} is a page with no database in its body: read it with `notion page {ref}`"
     lines = [f"{ref} is a page holding {len(dbs)} databases; pass one of them:"]
     for b in dbs:
@@ -1675,7 +1678,9 @@ def resolve_collection(api: Api, ref: str) -> tuple[dict, str | None]:
         tables = api.load_page(rid)
         dbs = inline_databases(tables.get("block", {}), rid)
         if len(dbs) != 1:
-            raise click.ClickException(no_collection_message(ref, dbs, tables.get("collection", {})))
+            # A row's parent database is what `templates`/`schema` usually want.
+            row_of = blk.get("parent_id") if blk.get("parent_table") == "collection" else None
+            raise click.ClickException(no_collection_message(ref, dbs, tables.get("collection", {}), row_of))
         blk = dbs[0]
         cid = blk["collection_id"]
         click.echo(f"{ref} is a page; using its inline database {page_url(blk['id'])}", err=True)
