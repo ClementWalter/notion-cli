@@ -2411,6 +2411,12 @@ def page(ref, props_only, no_props, depth, as_json, raw, writeable, no_cache):
         click.echo(body)
 
 
+# Hidden so --help lists one reader; agents guessing `read` still land on `page`.
+cli.add_command(click.Command(
+    "read", callback=page.callback, params=page.params, help=page.help, epilog=page.epilog, hidden=True,
+))
+
+
 @cli.command(epilog="\b\nExamples:\n  notion pages 1234567890abcdef1234567890abcdef 1234567890abcdef1234567890abcd00\n  notion pages 1234567890abcdef1234567890abcdef 1234567890abcdef1234567890abcd00 --json")
 @click.argument("ids", nargs=-1, required=True)
 @click.option("--depth", default=6, show_default=True)
